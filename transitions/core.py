@@ -1204,24 +1204,23 @@ class Machine(object):
         Returns:
             callable function resolved from string or func
         """
-        if isinstance(func, string_types):
-            try:
-                func = getattr(event_data.model, func)
-                if not callable(func):  # if a property or some other not callable attribute was passed
-                    def func_wrapper(*_, **__):  # properties cannot process parameters
-                        return func
-                    return func_wrapper
-            except AttributeError:
-                try:
-                    module_name, func_name = func.rsplit('.', 1)
-                    module = __import__(module_name)
-                    for submodule_name in module_name.split('.')[1:]:
-                        module = getattr(module, submodule_name)
-                    func = getattr(module, func_name)
-                except (ImportError, AttributeError, ValueError):
-                    raise AttributeError("Callable with name '%s' could neither be retrieved from the passed "
-                                         "model nor imported from a module." % func)
-        return func
+        if not isinstance(func, string_types):
+            return func
+    
+        # Try to get the function from the model first
+        if hasattr(event_data.model, func):
+            return getattr(event_data.model, func)
+    
+        # Try to import the function from a module path
+        try:
+            module_name, func_name = func.rsplit('.', 1)
+            module = __import__(module_name, fromlist=[func_name])
+            return getattr(module, func_name)
+        except (ValueError, ImportError, AttributeError):
+            pass
+    
+        raise AttributeError("Callback function '%s' could not be resolved from "
+                            "model nor imported from a module." % func)
 
     def _has_state(self, state, raise_error=False):
         found = state in self.states.values()
