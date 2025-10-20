@@ -233,7 +233,7 @@ class NestedState(State):
         return self.separator.join(self._scope + [super(NestedState, self).name])
 
 
-class NestedTransition(Transition):
+class NestedTransition():
     """A transition which handles entering and leaving nested states."""
 
     def _resolve_transition(self, event_data):
