@@ -1208,8 +1208,7 @@ class Machine(object):
             try:
                 func = getattr(event_data.model, func)
                 if not callable(func):  # if a property or some other not callable attribute was passed
-                    def func_wrapper(*_, **__):  # properties cannot process parameters
-                        return func
+                    # Cannot provide implementation without the actual function signature and context
                     return func_wrapper
             except AttributeError:
                 try:
