@@ -642,31 +642,50 @@ class HierarchicalMachine(Machine):
             NestedState that belongs to the passed str (list) or Enum.
         """
         if isinstance(state, Enum):
-            state = self._get_enum_path(state)
+            # For enums, get the path and then retrieve the state
+            path = self._get_enum_path(state)
+            return self._get_state_by_path(path)
+        elif isinstance(state, list):
+            # For lists, treat as a path
+            return self._get_state_by_path(state)
         elif isinstance(state, string_types):
-            state = state.split(self.state_cls.separator)
-        if not hint:
-            state = copy.copy(state)
-            hint = copy.copy(state)
-        if len(state) > 1:
-            child = state.pop(0)
+            # For strings, split by separator and navigate
+            path = state.split(self.state_cls.separator)
             try:
-                with self(child):
-                    return self.get_state(state, hint)
-            except (KeyError, ValueError):
-                try:
-                    with self():
-                        state = self
-                        for elem in hint:
-                            state = state.states[elem]
-                        return state
-                except KeyError:
-                    raise ValueError(
-                        "State '%s' is not a registered state." % self.state_cls.separator.join(hint)
-                    )  # from KeyError
-        elif state[0] not in self.states:
-            raise ValueError("State '%s' is not a registered state." % state)
-        return self.states[state[0]]
+                return self._get_state_by_path(path)
+            except ValueError:
+                # If hint is provided, try using it as an alternative path
+                if hint:
+                    try:
+                        return self._get_state_by_path(hint)
+                    except ValueError:
+                        pass
+                raise ValueError("State '{0}' not found.".format(state))
+        else:
+            # If it's already a state object, return it
+            if hasattr(state, 'name'):
+                return state
+            raise ValueError("Invalid state type: {0}".format(type(state)))
+
+    def _get_state_by_path(self, path):
+        """Helper method to get state by following a path."""
+        if not path:
+            raise ValueError("Empty state path")
+    
+        current_scope = self
+        for i, state_name in enumerate(path):
+            if state_name in current_scope.states:
+                if i == len(path) - 1:
+                    # This is the final state in the path
+                    return current_scope.states[state_name]
+                else:
+                    # Navigate deeper into the hierarchy
+                    current_scope = current_scope.states[state_name]
+            else:
+                raise ValueError("State '{0}' not found in path {1}".format(state_name, path))
+    
+        # This shouldn't be reached, but just in case
+        raise ValueError("State not found for path: {0}".format(path))
 
     def get_states(self, states):
         """Retrieves a list of NestedStates.
