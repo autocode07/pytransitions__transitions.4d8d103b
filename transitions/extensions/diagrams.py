@@ -212,7 +212,6 @@ class GraphMachine(MarkupMachine):
         return self._get_graph(self.models[0], title, force_new, show_roi)
 
     def add_model(self, model, initial=None):
-        models = listify(model)
         super(GraphMachine, self).add_model(models, initial)
         for mod in models:
             mod = self if mod is self.self_literal else mod
@@ -221,7 +220,8 @@ class GraphMachine(MarkupMachine):
                     "Model already has a get_graph attribute. Graph retrieval cannot be bound."
                 )
             setattr(mod, "get_graph", partial(self._get_graph, mod))
-            _ = mod.get_graph(title=self.title, force_new=True)  # initialises graph
+            _ = mod.get_graph(title=self.title, force_new=True)
+        models = listify(model)
 
     def add_states(
         self, states, on_enter=None, on_exit=None, ignore_invalid_triggers=None, **kwargs
