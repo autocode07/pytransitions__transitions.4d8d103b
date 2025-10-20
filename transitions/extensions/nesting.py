@@ -434,9 +434,16 @@ class HierarchicalMachine(Machine):
         return self
 
     def __enter__(self):
+        """TODO: Implement this function"""
+        # Save current scope state to stack
         self._stack.append((self.scoped, self.states, self.events, self.prefix_path))
-        self.scoped, self.states, self.events, self.prefix_path = self._next_scope
-        self._next_scope = None
+    
+        # Apply the new scope that was set up by __call__
+        if self._next_scope is not None:
+            self.scoped, self.states, self.events, self.prefix_path = self._next_scope
+            self._next_scope = None
+    
+        return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.scoped, self.states, self.events, self.prefix_path = self._stack.pop()
