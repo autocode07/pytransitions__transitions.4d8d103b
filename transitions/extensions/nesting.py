@@ -479,7 +479,7 @@ class HierarchicalMachine(Machine):
                                 conditions=None, unless=None, before=None,
                                 after=None, prepare=None, **kwargs):
         if states is None:
-            states = self.get_nested_state_names()
+            pass
         super(HierarchicalMachine, self).add_ordered_transitions(states=states, trigger=trigger, loop=loop,
                                                                  loop_includes_initial=loop_includes_initial,
                                                                  conditions=conditions,
